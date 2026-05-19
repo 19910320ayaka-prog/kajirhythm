@@ -1,0 +1,20 @@
+{
+  "name": "家事リズム",
+  "short_name": "家事リズム",
+  "description": "週1、月1、指定日数ごとの家事を忘れないためのチェックアプリ",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8f6",
+  "theme_color": "#0f766e",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

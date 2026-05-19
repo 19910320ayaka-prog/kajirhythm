@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>家事リズム</title>
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="家事リズム">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1f2528;
+      --muted: #657176;
+      --line: #d9e0df;
+      --panel: #ffffff;
+      --soft: #f4f7f6;
+      --brand: #0f766e;
+      --brand-dark: #0b5e58;
+      --amber: #b7791f;
+      --red: #b42318;
+      --green: #147a43;
+      --blue: #2563eb;
+      --shadow: 0 18px 45px rgba(20, 36, 40, .10);
+      font-family: "Yu Gothic UI", "Meiryo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, #eef6f4 0, #f9fbfb 320px, #f7f8f6 100%);
+      color: var(--ink);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 40px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .date-line {
+      margin-top: 8px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .icon-btn,
+    .primary-btn,
+    .secondary-btn {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 8px;
+      min-height: 42px;
+      transition: transform .16s ease, background .16s ease, border-color .16s ease;
+    }
+
+    .icon-btn {
+      width: 42px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+      padding: 0 14px;
+      font-weight: 700;
+    }
+
+    .primary-btn {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: white;
+    }
+
+    .secondary-btn:hover,
+    .icon-btn:hover {
+      background: #eef4f2;
+      border-color: #b8c8c4;
+      transform: translateY(-1px);
+    }
+
+    .primary-btn:hover {
+      background: var(--brand-dark);
+      transform: translateY(-1px);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: inline-grid;
+      grid-template-columns: repeat(4, minmax(72px, 1fr));
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .tab {
+      min-height: 40px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 0 12px;
+      white-space: nowrap;
+    }
+
+    .tab:last-child {
+      border-right: 0;
+    }
+
+    .tab.active {
+      background: var(--brand);
+      color: white;
+    }
+
+    .search {
+      min-width: min(280px, 100%);
+      flex: 1;
+      max-width: 360px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 42px;
+      padding: 0 12px;
+      background: var(--panel);
+    }
+
+    .task-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .task-card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-left: 6px solid var(--brand);
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: 0 8px 26px rgba(27, 39, 42, .06);
+    }
+
+    .task-card.due {
+      border-left-color: var(--amber);
+    }
+
+    .task-card.overdue {
+      border-left-color: var(--red);
+    }
+
+    .task-card.done {
+      opacity: .72;
+    }
+
+    .check {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 2px solid #9db1ad;
+      background: #fff;
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 22px;
+      flex: 0 0 auto;
+    }
+
+    .check.done {
+      background: #e9f7ef;
+      border-color: #8ac5a3;
+    }
+
+    .task-main {
+      min-width: 0;
+    }
+
+    .task-title {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin: 0 0 6px;
+      font-weight: 800;
+      font-size: 17px;
+      overflow-wrap: anywhere;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: #eef4f2;
+      color: #3d5550;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .status {
+      font-weight: 900;
+    }
+
+    .status.ok {
+      color: var(--green);
+    }
+
+    .status.due {
+      color: var(--amber);
+    }
+
+    .status.overdue {
+      color: var(--red);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mini-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-weight: 900;
+    }
+
+    .mini-btn:hover {
+      background: var(--soft);
+      color: var(--ink);
+    }
+
+    aside {
+      display: grid;
+      gap: 14px;
+      position: sticky;
+      top: 16px;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, .88);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    .form {
+      display: grid;
+      gap: 10px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 40px;
+      padding: 9px 10px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    textarea {
+      min-height: 74px;
+      resize: vertical;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      min-height: 72px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .empty {
+      border: 1px dashed #b8c8c4;
+      border-radius: 8px;
+      padding: 28px;
+      background: rgba(255, 255, 255, .7);
+      color: var(--muted);
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .template-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .template {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      text-align: left;
+      color: var(--ink);
+      font-weight: 750;
+    }
+
+    .template span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        position: static;
+        order: -1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app {
+        width: min(100% - 20px, 1180px);
+        padding-top: 16px;
+      }
+
+      header {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+
+      .header-actions {
+        justify-content: flex-start;
+      }
+
+      .tabs {
+        width: 100%;
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .tab:nth-child(2) {
+        border-right: 0;
+      }
+
+      .tab:nth-child(-n + 2) {
+        border-bottom: 1px solid var(--line);
+      }
+
+      .toolbar {
+        align-items: stretch;
+      }
+
+      .search {
+        max-width: none;
+      }
+
+      .task-card {
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+
+      .card-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+      }
+
+      .row,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>家事リズム</h1>
+        <div class="date-line" id="todayLabel"></div>
+      </div>
+      <div class="header-actions">
+        <button class="secondary-btn" id="seedBtn" type="button">サンプル追加</button>
+        <button class="icon-btn" id="exportBtn" type="button" title="データを書き出す" aria-label="データを書き出す">↓</button>
+        <button class="icon-btn" id="clearDoneBtn" type="button" title="完了済みを今日から再計算" aria-label="完了済みを今日から再計算">↻</button>
+      </div>
+    </header>
+
+    <section class="layout">
+      <div>
+        <div class="toolbar">
+          <div class="tabs" role="tablist" aria-label="表示切り替え">
+            <button class="tab active" type="button" data-filter="due">今日</button>
+            <button class="tab" type="button" data-filter="soon">近日</button>
+            <button class="tab" type="button" data-filter="all">全部</button>
+            <button class="tab" type="button" data-filter="done">完了</button>
+          </div>
+          <input class="search" id="searchInput" type="search" placeholder="タスクを検索">
+        </div>
+        <div class="task-list" id="taskList"></div>
+      </div>
+
+      <aside>
+        <section class="panel">
+          <h2>今の状態</h2>
+          <div class="stats">
+            <div class="stat"><strong id="overdueCount">0</strong><span>遅れ</span></div>
+            <div class="stat"><strong id="todayCount">0</strong><span>今日まで</span></div>
+            <div class="stat"><strong id="weekCount">0</strong><span>7日以内</span></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 id="formTitle">タスクを追加</h2>
+          <form class="form" id="taskForm">
+            <input type="hidden" id="taskId">
+            <label>
+              タスク名
+              <input id="taskName" required maxlength="60" placeholder="換気扇フィルターを洗う">
+            </label>
+            <div class="row">
+              <label>
+                頻度
+                <select id="taskFrequency">
+                  <option value="weekly">毎週</option>
+                  <option value="biweekly">隔週</option>
+                  <option value="monthly">毎月</option>
+                  <option value="custom">指定日数ごと</option>
+                </select>
+              </label>
+              <label>
+                間隔
+                <input id="taskInterval" type="number" min="1" max="365" value="7">
+              </label>
+            </div>
+            <div class="row">
+              <label>
+                最後にした日
+                <input id="taskLastDone" type="date">
+              </label>
+              <label>
+                分類
+                <select id="taskCategory">
+                  <option>掃除</option>
+                  <option>洗濯</option>
+                  <option>台所</option>
+                  <option>買い物</option>
+                  <option>点検</option>
+                  <option>その他</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              メモ
+              <textarea id="taskNote" maxlength="180" placeholder="洗剤、替えフィルター、手順など"></textarea>
+            </label>
+            <button class="primary-btn" type="submit">保存</button>
+            <button class="secondary-btn" id="cancelEditBtn" type="button" hidden>編集をやめる</button>
+          </form>
+        </section>
+
+        <section class="panel">
+          <h2>よく忘れる家事</h2>
+          <div class="template-grid" id="templateGrid"></div>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "kajirhythm.tasks.v1";
+    const DAY = 24 * 60 * 60 * 1000;
+
+    const templates = [
+      ["シーツを洗う", "weekly", "洗濯"],
+      ["洗濯槽クリーナー", "monthly", "洗濯"],
+      ["換気扇フィルターを洗う", "monthly", "台所"],
+      ["冷蔵庫の中を拭く", "monthly", "台所"],
+      ["排水口をしっかり掃除", "weekly", "掃除"],
+      ["エアコンフィルター掃除", "monthly", "掃除"],
+      ["防災用品の期限確認", "custom:90", "点検"],
+      ["調味料・日用品の在庫確認", "weekly", "買い物"]
+    ];
+
+    const els = {
+      todayLabel: document.querySelector("#todayLabel"),
+      taskList: document.querySelector("#taskList"),
+      searchInput: document.querySelector("#searchInput"),
+      form: document.querySelector("#taskForm"),
+      formTitle: document.querySelector("#formTitle"),
+      taskId: document.querySelector("#taskId"),
+      taskName: document.querySelector("#taskName"),
+      taskFrequency: document.querySelector("#taskFrequency"),
+      taskInterval: document.querySelector("#taskInterval"),
+      taskLastDone: document.querySelector("#taskLastDone"),
+      taskCategory: document.querySelector("#taskCategory"),
+      taskNote: document.querySelector("#taskNote"),
+      cancelEditBtn: document.querySelector("#cancelEditBtn"),
+      seedBtn: document.querySelector("#seedBtn"),
+      exportBtn: document.querySelector("#exportBtn"),
+      clearDoneBtn: document.querySelector("#clearDoneBtn"),
+      templateGrid: document.querySelector("#templateGrid"),
+      overdueCount: document.querySelector("#overdueCount"),
+      todayCount: document.querySelector("#todayCount"),
+      weekCount: document.querySelector("#weekCount")
+    };
+
+    let tasks = loadTasks();
+    let activeFilter = "due";
+
+    function todayDate() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function toDateInput(date) {
+      const d = new Date(date);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function parseLocalDate(value) {
+      const [year, month, day] = value.split("-").map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function isDoneToday(task) {
+      return task.completedOn === toDateInput(todayDate());
+    }
+
+    function formatDate(value) {
+      return new Intl.DateTimeFormat("ja-JP", {
+        month: "numeric",
+        day: "numeric",
+        weekday: "short"
+      }).format(parseLocalDate(value));
+    }
+
+    function daysBetween(a, b) {
+      return Math.round((parseLocalDate(a) - parseLocalDate(b)) / DAY);
+    }
+
+    function intervalFor(task) {
+      if (task.frequency === "weekly") return 7;
+      if (task.frequency === "biweekly") return 14;
+      if (task.frequency === "monthly") return 30;
+      return Number(task.interval) || 7;
+    }
+
+    function addDays(value, days) {
+      const date = parseLocalDate(value);
+      date.setDate(date.getDate() + days);
+      return toDateInput(date);
+    }
+
+    function nextDueDate(task) {
+      return addDays(task.lastDone, intervalFor(task));
+    }
+
+    function statusFor(task) {
+      const due = nextDueDate(task);
+      const diff = daysBetween(due, toDateInput(todayDate()));
+      if (diff < 0) {
+        return { key: "overdue", text: `${Math.abs(diff)}日遅れ`, diff, due };
+      }
+      if (diff === 0) {
+        return { key: "due", text: "今日まで", diff, due };
+      }
+      if (diff <= 7) {
+        return { key: "soon", text: `あと${diff}日`, diff, due };
+      }
+      return { key: "ok", text: `あと${diff}日`, diff, due };
+    }
+
+    function loadTasks() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function frequencyLabel(task) {
+      const labels = {
+        weekly: "毎週",
+        biweekly: "隔週",
+        monthly: "毎月",
+        custom: `${intervalFor(task)}日ごと`
+      };
+      return labels[task.frequency] || "定期";
+    }
+
+    function render() {
+      const today = todayDate();
+      els.todayLabel.textContent = new Intl.DateTimeFormat("ja-JP", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        weekday: "long"
+      }).format(today);
+
+      const query = els.searchInput.value.trim().toLowerCase();
+      const enriched = tasks
+        .map(task => ({ ...task, status: statusFor(task) }))
+        .sort((a, b) => a.status.diff - b.status.diff || a.name.localeCompare(b.name, "ja"));
+
+      els.overdueCount.textContent = enriched.filter(task => task.status.key === "overdue").length;
+      els.todayCount.textContent = enriched.filter(task => task.status.diff <= 0).length;
+      els.weekCount.textContent = enriched.filter(task => task.status.diff >= 0 && task.status.diff <= 7).length;
+
+      const filtered = enriched.filter(task => {
+        const matchesQuery = !query || `${task.name} ${task.category} ${task.note}`.toLowerCase().includes(query);
+        if (!matchesQuery) return false;
+        if (activeFilter === "due") return task.status.diff <= 0;
+        if (activeFilter === "soon") return task.status.diff > 0 && task.status.diff <= 7;
+        if (activeFilter === "done") return isDoneToday(task);
+        return true;
+      });
+
+      els.taskList.innerHTML = "";
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = tasks.length ? "この条件のタスクはありません。" : "右側から最初の家事タスクを追加できます。";
+        els.taskList.append(empty);
+        return;
+      }
+
+      for (const task of filtered) {
+        const card = document.createElement("article");
+        const doneToday = isDoneToday(task);
+        card.className = `task-card ${task.status.key} ${doneToday ? "done" : ""}`;
+        card.innerHTML = `
+          <button class="check ${doneToday ? "done" : ""}" type="button" title="今日完了にする" aria-label="今日完了にする">${doneToday ? "✓" : ""}</button>
+          <div class="task-main">
+            <p class="task-title">
+              <span>${escapeHtml(task.name)}</span>
+              <span class="pill">${escapeHtml(task.category)}</span>
+            </p>
+            <div class="meta">
+              <span class="status ${task.status.key}">${task.status.text}</span>
+              <span>次回 ${formatDate(task.status.due)}</span>
+              <span>${frequencyLabel(task)}</span>
+              ${task.note ? `<span>${escapeHtml(task.note)}</span>` : ""}
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="mini-btn" type="button" data-action="edit" title="編集" aria-label="編集">✎</button>
+            <button class="mini-btn" type="button" data-action="delete" title="削除" aria-label="削除">×</button>
+          </div>
+        `;
+
+        card.querySelector(".check").addEventListener("click", () => completeTask(task.id));
+        card.querySelector('[data-action="edit"]').addEventListener("click", () => editTask(task.id));
+        card.querySelector('[data-action="delete"]').addEventListener("click", () => deleteTask(task.id));
+        els.taskList.append(card);
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function resetForm() {
+      els.form.reset();
+      els.taskId.value = "";
+      els.taskLastDone.value = toDateInput(todayDate());
+      els.taskFrequency.value = "weekly";
+      els.taskInterval.value = "7";
+      els.formTitle.textContent = "タスクを追加";
+      els.cancelEditBtn.hidden = true;
+      syncInterval();
+    }
+
+    function syncInterval() {
+      const defaults = { weekly: 7, biweekly: 14, monthly: 30 };
+      const value = els.taskFrequency.value;
+      els.taskInterval.disabled = value !== "custom";
+      if (defaults[value]) els.taskInterval.value = defaults[value];
+    }
+
+    function upsertTask(event) {
+      event.preventDefault();
+      const id = els.taskId.value || crypto.randomUUID();
+      const existing = tasks.find(task => task.id === id);
+      const next = {
+        id,
+        name: els.taskName.value.trim(),
+        frequency: els.taskFrequency.value,
+        interval: Number(els.taskInterval.value) || 7,
+        lastDone: els.taskLastDone.value || toDateInput(todayDate()),
+        category: els.taskCategory.value,
+        note: els.taskNote.value.trim(),
+        completedOn: existing?.completedOn || ""
+      };
+
+      tasks = existing ? tasks.map(task => task.id === id ? next : task) : [...tasks, next];
+      saveTasks();
+      resetForm();
+      render();
+    }
+
+    function completeTask(id) {
+      const today = toDateInput(todayDate());
+      tasks = tasks.map(task => task.id === id
+        ? { ...task, lastDone: today, completedOn: today }
+        : task
+      );
+      saveTasks();
+      render();
+    }
+
+    function editTask(id) {
+      const task = tasks.find(item => item.id === id);
+      if (!task) return;
+      els.taskId.value = task.id;
+      els.taskName.value = task.name;
+      els.taskFrequency.value = task.frequency;
+      els.taskInterval.value = task.interval;
+      els.taskLastDone.value = task.lastDone;
+      els.taskCategory.value = task.category;
+      els.taskNote.value = task.note;
+      els.formTitle.textContent = "タスクを編集";
+      els.cancelEditBtn.hidden = false;
+      syncInterval();
+      els.taskName.focus();
+    }
+
+    function deleteTask(id) {
+      if (!confirm("このタスクを削除しますか？")) return;
+      tasks = tasks.filter(task => task.id !== id);
+      saveTasks();
+      render();
+    }
+
+    function addTemplate(template) {
+      const [name, frequencySpec, category] = template;
+      const [frequency, customInterval] = frequencySpec.split(":");
+      tasks = [...tasks, {
+        id: crypto.randomUUID(),
+        name,
+        frequency,
+        interval: Number(customInterval) || intervalFor({ frequency }),
+        lastDone: toDateInput(todayDate()),
+        category,
+        note: "",
+        completedOn: ""
+      }];
+      saveTasks();
+      render();
+    }
+
+    function seedTasks() {
+      const today = todayDate();
+      const daysAgo = days => {
+        const date = new Date(today);
+        date.setDate(date.getDate() - days);
+        return toDateInput(date);
+      };
+      tasks = [
+        { id: crypto.randomUUID(), name: "シーツを洗う", frequency: "weekly", interval: 7, lastDone: daysAgo(8), category: "洗濯", note: "", completedOn: "" },
+        { id: crypto.randomUUID(), name: "換気扇フィルターを洗う", frequency: "monthly", interval: 30, lastDone: daysAgo(28), category: "台所", note: "ついでにレンジフード周りも拭く", completedOn: "" },
+        { id: crypto.randomUUID(), name: "洗濯槽クリーナー", frequency: "monthly", interval: 30, lastDone: daysAgo(12), category: "洗濯", note: "", completedOn: "" }
+      ];
+      saveTasks();
+      render();
+    }
+
+    function exportTasks() {
+      const data = JSON.stringify(tasks, null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kajirhythm-${toDateInput(todayDate())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearDoneFlags() {
+      tasks = tasks.map(task => ({ ...task, completedOn: "" }));
+      saveTasks();
+      render();
+    }
+
+    function renderTemplates() {
+      els.templateGrid.innerHTML = "";
+      for (const template of templates) {
+        const button = document.createElement("button");
+        button.className = "template";
+        button.type = "button";
+        button.innerHTML = `${escapeHtml(template[0])}<span>＋</span>`;
+        button.addEventListener("click", () => addTemplate(template));
+        els.templateGrid.append(button);
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+        button.classList.add("active");
+        activeFilter = button.dataset.filter;
+        render();
+      });
+    });
+
+    els.form.addEventListener("submit", upsertTask);
+    els.searchInput.addEventListener("input", render);
+    els.taskFrequency.addEventListener("change", syncInterval);
+    els.cancelEditBtn.addEventListener("click", resetForm);
+    els.seedBtn.addEventListener("click", seedTasks);
+    els.exportBtn.addEventListener("click", exportTasks);
+    els.clearDoneBtn.addEventListener("click", clearDoneFlags);
+
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+    }
+
+    resetForm();
+    renderTemplates();
+    render();
+  </script>
+</body>
+</html>

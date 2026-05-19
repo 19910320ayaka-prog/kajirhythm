@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="家事リズム">
+  <rect width="512" height="512" rx="112" fill="#0f766e"/>
+  <path d="M128 238 256 132l128 106v142a28 28 0 0 1-28 28H156a28 28 0 0 1-28-28V238Z" fill="#f8faf9"/>
+  <path d="M210 408V292h92v116" fill="#d7eee8"/>
+  <path d="M181 241h150" stroke="#0f766e" stroke-width="34" stroke-linecap="round"/>
+  <path d="m194 274 38 38 88-96" fill="none" stroke="#f2b84b" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
